@@ -7,7 +7,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -42,12 +42,26 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug
 
       - name: Name APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk"
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Privacy-low-vision-pdf-latest.apk"
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Privacy-low-vision-pdf-build-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk
+          path: dist/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest-apk
+          name: Latest Debug APK
+          files: |
+            dist/Privacy-low-vision-pdf-latest.apk
+            dist/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk
+          overwrite_files: true
+          make_latest: "false"
