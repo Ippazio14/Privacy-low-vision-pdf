@@ -2,9 +2,6 @@ name: Build APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
@@ -38,14 +35,38 @@ jobs:
             "platforms;android-36-ext19" \
             "build-tools;36.0.0"
 
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Configure signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing KEYSTORE secret}"
+          : "${KEYSTORE_PASSWORD:?Missing KEYSTORE_PASSWORD secret}"
+          : "${KEY_ALIAS:?Missing KEY_ALIAS secret}"
+          : "${KEY_PASSWORD:?Missing KEY_PASSWORD secret}"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > key.jks
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'storeFile=key.jks\n'
+          } > keystore.properties
+
+      - name: Build release APK
+        run: gradle --no-daemon :app:assembleRelease
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f key.jks keystore.properties
 
       - name: Name APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Privacy-low-vision-pdf-latest.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/Privacy-low-vision-pdf-latest.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -59,7 +80,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: latest-apk
-          name: Latest Debug APK
+          name: Latest Release APK
           files: |
             dist/Privacy-low-vision-pdf-latest.apk
             dist/Privacy-low-vision-pdf-build-${{ github.run_number }}.apk
