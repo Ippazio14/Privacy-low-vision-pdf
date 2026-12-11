@@ -56,15 +56,7 @@ Do not use it for documents where graphical layout is essential, for example doc
 
 # Download and installation
 
-Install the app:
-
-**Get on GitHub**  
-**Get on Google Play**  
-**Get on F-Droid**
-
-The source code is available in this repository.
-
-Easy PDF Vision is distributed as an Android application.
+(https://github.com/Ippazio14/Privacy-low-vision-pdf/releases/tag/latest-apk)
 
 To install an APK downloaded from GitHub, Android may ask for permission to install applications from that source. This permission is controlled by Android and can be disabled again after installation.
 
