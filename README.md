@@ -56,7 +56,7 @@ Do not use it for documents where graphical layout is essential, for example doc
 
 # Download and installation
 
-(https://github.com/Ippazio14/Privacy-low-vision-pdf/releases/tag/latest-apk)
+(https://github.com/Ippazio14/Privacy-low-vision-pdf/releases/download/latest-apk/Privacy-low-vision-pdf-latest.apk)
 
 To install an APK downloaded from GitHub, Android may ask for permission to install applications from that source. This permission is controlled by Android and can be disabled again after installation.
 
